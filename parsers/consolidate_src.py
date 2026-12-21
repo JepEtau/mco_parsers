@@ -12,12 +12,21 @@ from denc import (
     vcodec_to_extension
 )
 
-from .db import DB
-from .directories import DIRECTORIES
 from .types.inputs import Inputs
 from .types.filter import Filter
 from .types.scene import Scene
 from .types.task import TASK_NAMES, TaskName, ProcessingTask
+
+from .db import DB
+from .directories import DIRECTORIES
+from .dirs import get_scene_cache_dir
+from .deint import (
+    get_template_script,
+    calc_deint_hash,
+    get_qtgmc_args
+)
+from .filters import get_filters
+from .scene import scene_no_str
 from .video_settings import VideoSettings, VIDEO_SETTINGS
 
 

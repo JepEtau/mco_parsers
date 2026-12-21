@@ -11,6 +11,7 @@ from .types.filter import Filter
 from .types.geometry import (
     ChapterGeometry,
 )
+from .types.inputs import Inputs
 from .types.src_scene import SrcScene
 from .types.src_scenes import SrcScenes
 from .types.task import (
@@ -48,9 +49,10 @@ from .chapter import (
     non_credit_chapter_keys,
     all_unordered_chapter_keys,
 )
-from .p_print import (
-    pprint_scene_mapping
+from .dirs import (
+    get_scene_cache_dir,
 )
+
 from .filters import (
     clean_ffmpeg_filter
 )
@@ -61,6 +63,9 @@ from .dsr import (
     MaskShape,
 )
 
+from .p_print import (
+    pprint_scene_mapping
+)
 
 
 from .episode import (
@@ -95,7 +100,13 @@ from .prec_asuivre_target import (
     parse_target_chapter
 )
 
-from .scene import Scene, is_last_scene, scene_no_str
+from .scene import (
+    Scene,
+    is_last_scene,
+    is_first_scene,
+    scene_no_str,
+    calculate_scene_frame_count,
+)
 from .scenes import (
     scene_key,
 )
@@ -131,6 +142,7 @@ __all__ = [
     "Database",
     "ep_key",
     "scene_no_str",
+    "calculate_scene_frame_count",
 
     "Chapter",
     "main_chapter_keys",
@@ -143,6 +155,7 @@ __all__ = [
     "get_chapter_video",
     "get_target_video",
     "is_last_scene",
+    "is_first_scene",
 
     "ChapterAudio",
     "get_chapter_audio",
@@ -195,6 +208,6 @@ __all__ = [
     "parse_target_chapter",
     "get_ed_to_src_scene",
 
-    "get_chapter_video",
+    "get_scene_cache_dir",
 
 ]
