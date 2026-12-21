@@ -5,14 +5,22 @@ import re
 import sys
 from typing import Literal
 from warnings import warn
-from tools._utils.p_print import yellow
-from utils.mco_types import ChapterVideo, Scene
-from scene.src_scene import SrcScenes
+
 from .db import DB
-from ._keys import (
-    ep_key, all_chapter_keys, main_chapter_keys, ep_key, Chapter
+
+from .chapter import (
+    all_chapter_keys,
+    main_chapter_keys,
 )
-from .effects import Effect, Effects
+from .types.chapter import (
+    Chapter
+)
+from .types.effect import Effect
+from .types.effects import Effects
+from .types.episode import ep_key
+from .types.scene import Scene
+from .types.src_scenes import SrcScenes
+from .types.video import ChapterVideo
 
 
 
@@ -440,23 +448,3 @@ def parse_target_scenelist(
                 effects=effects
             )
 
-
-def get_scene_from_frame_no(
-    frame_no: int,
-    k_ed: str,
-    k_ep: str,
-    k_ch: str
-) -> Scene | None:
-    if 'scenes'not in DB[k_ep]['video'][k_ed][k_ch]:
-        return None
-
-    scenes: list[Scene] = DB[k_ep]['video'][k_ed][k_ch]['scenes']
-    for scene in scenes:
-        if scene is None:
-            continue
-        # print("%d in [%d; %d] ?" % (frame_no, scene['start'], scene['start'] + scene['count']))
-        if scene['start'] <= frame_no < (scene['start'] + scene['count']):
-            return scene
-
-    # raise ValueError
-    return None

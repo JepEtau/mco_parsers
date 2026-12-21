@@ -1,12 +1,17 @@
 from __future__ import annotations
 from configparser import ConfigParser
-from pathlib import Path
 from pprint import pprint
 import re
 import sys
+
+from .types.chapter import Chapter
+from .types.episode import ep_key
+from .types.src_scene import SrcScene
+from .types.src_scenes import SrcScenes
+from .types.scene import Scene
+
 from .db import DB
-from ._keys import Chapter, all_chapter_keys, ep_key, main_chapter_keys
-from scene.src_scene import SrcScenes, SrcScene, Scene
+from .chapter import all_chapter_keys, main_chapter_keys
 from .directories import DIRECTORIES
 
 

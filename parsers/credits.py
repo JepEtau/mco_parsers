@@ -8,18 +8,18 @@ from typing import Literal
 
 from hytils import red, yellow
 
-from .geometry import ChapterGeometry
-from utils.mco_types import ChapterAudio, ChapterVideo, VideoSrc
+from .db import DB
+
+from .types.audio import ChapterAudio
+from .types.video import ChapterVideo, VideoSrc
+from .types.effects import Effects
+from .types.episode import ep_key
+from .types.geometry import ChapterGeometry
+
 from .audio import parse_audio_g
 from .scenes import parse_target_scenelist
 from .video_target import parse_video_target_g
-from ._keys import (
-    credit_chapter_keys,
-    ep_key,
-)
-from .db import DB
-from .directories import DIRECTORIES
-from .effects import Effects
+from .chapter import credit_chapter_keys
 
 
 

@@ -1,15 +1,19 @@
-
 from __future__ import annotations
-from pprint import pprint
+from denc import ms_to_frame
 
 from hytils import green, lightcyan, lightgreen, yellow
 
-from ._keys import main_chapter_keys
-from utils.mco_types import ChapterVideo, Scene
+from .types.video import ChapterVideo
+from .types.scene import Scene
+from .types.effects import Effects
+
+from .chapter import main_chapter_keys
 from .helpers import get_frame_rate
-from denc import ms_to_frame
 from .db import DB
-from parsers.effects import Effects
+from .video_target import get_target_video
+from .scene import (
+    is_first_scene
+)
 
 
 def pprint_episode(k_ep) -> dict[str, tuple[int]]:
@@ -290,7 +294,6 @@ def pprint_g_debut_fin() -> dict[str, tuple[int]]:
 
 
 def pprint_scene_mapping(scene: Scene) -> None:
-    from utils.mco_utils import get_target_video, is_first_scene
 
     print(lightgreen(f"    {scene['no']}".rjust(8)), end=':')
     if 'ref' in scene:

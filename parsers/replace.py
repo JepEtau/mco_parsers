@@ -4,16 +4,16 @@ from pprint import pprint
 
 from hytils import blue, darkgrey, lightcyan, lightgreen, red, yellow
 
-from .scenes import get_scene_from_frame_no
+from .scene import get_scene_from_frame_no
 from .helpers import nested_dict_set
 from .db import DB
 from .directories import DIRECTORIES
-from ._keys import Chapter, ep_no
 from .logger import logger
 
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from utils.mco_types import Scene
+from .types.chapter import Chapter
+from .types.episode import ep_no
+from .types.scene import Scene
+
 
 
 def replace_scene_bounds_(k_ep: str, k_ed: str, verbose: bool = False) -> None:

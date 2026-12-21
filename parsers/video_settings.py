@@ -1,25 +1,17 @@
+from __future__ import annotations
 import logging
 import tomllib
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 
 from denc import FrameRate, PixFmt, VideoCodec
 from hytils import lightcyan
 
 from .logger import logger
-from ._types import TASK_NAMES
 from .directories import DIRECTORIES
 from ._proxy import Slot
+from .types.task import TASK_NAMES
 
-VIDEO_SETTINGS: TaskVideoSettings = Slot("VIDEO_SETTINGS")
-
-
-@dataclass(slots=True)
-class ColorSettings:
-    colorspace: str = "bt709"
-    color_primaries: str = "bt709"
-    color_trc: str = "bt709"
-    color_range: str = "limited"
 
 
 
@@ -93,6 +85,9 @@ def _build(section: dict[str, Any], frame_rate: FrameRate) -> VideoSettings:
         frame_rate=frame_rate,
         codec_options=list(section.get("codec_options", [])),
     )
+
+
+VIDEO_SETTINGS: TaskVideoSettings = Slot("VIDEO_SETTINGS")
 
 
 def parse_video_settings() -> None:

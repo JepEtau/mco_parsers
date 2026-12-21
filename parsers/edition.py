@@ -2,20 +2,17 @@ from __future__ import annotations
 from configparser import ConfigParser
 import sys
 from pathlib import Path
-from pprint import pprint
 import re
-from hytils import lightcyan, lightgreen, lightgrey, red, yellow
-from ._keys import ep_key
+
+from hytils import lightcyan, lightgrey, red
+from .types.episode import ep_key
+
 from .logger import logger
 from .db import DB, database_path
 from .directories import DIRECTORIES
 
 
-#===========================================================================
-#
-#   Parse common configuration file
-#
-#===========================================================================
+
 def parser_edition_common(db_common: dict, filename: Path, verbose=False):
     db_common = DB['common']
 
@@ -36,11 +33,6 @@ def parser_edition_common(db_common: dict, filename: Path, verbose=False):
 
 
 
-#===========================================================================
-#
-#   Get editions from folder
-#
-#===========================================================================
 def parse_editions():
     db_common = DB['common']
 

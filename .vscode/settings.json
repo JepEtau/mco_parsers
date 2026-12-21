@@ -1,0 +1,55 @@
+{
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/*.mkv": true,
+        "**/*.mp4": true,
+        "**/*.mxf": true,
+        "**/*.png": true,
+        "**/*.jpg": true,
+        "**/*.vob": true,
+        "**/*.mpg": true,
+        "**/*.ui": false,
+        "**/*.ffindex": true,
+        "**/external": true,
+        "**/*.exe": true,
+    },
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": false,
+    "files.trimTrailingWhitespace": true,
+
+    "[python]": {
+        "editor.rulers": [
+            90,
+            120
+        ],
+        // "editor.showUnused": false,
+    },
+
+    "python.analysis.packageIndexDepths": [
+        {
+            "name": "parsers",
+            "depth": 0
+        },
+        // {
+        //     "name": "nnarchs",
+        //     "depth": 0
+        // },
+    ],
+    "python.REPL.enableREPLSmartSend": false,
+    "python-envs.pythonProjects": [
+        {
+            "path": ".",
+            "envManager": "ms-python.python:conda",
+            "packageManager": "ms-python.python:conda"
+        }
+    ],
+    "python.analysis.extraPaths": [
+        "../hytils",
+        "../hsys",
+        "../hinstall",
+        "../denc",
+        "../nnarchs",
+        "../heron",
+        "../gpu-algos",
+    ],
+}

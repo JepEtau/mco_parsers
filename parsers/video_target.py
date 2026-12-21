@@ -2,15 +2,17 @@ from __future__ import annotations
 from configparser import ConfigParser
 import re
 import sys
+from typing import TYPE_CHECKING
 
 from hytils import lightcyan, lightgrey, red
-from utils.mco_types import ChapterVideo,  Scene, VideoSrc
-from ._keys import (
+from .chapter import (
     non_credit_chapter_keys,
     main_chapter_keys,
-    Chapter,
 )
-from .effects import Effect, Effects
+from .types.effect import Effect
+from .types.effects import Effects
+from .types.chapter import Chapter
+from .types.video import ChapterVideo, VideoSrc
 from .helpers import (
     get_frame_rate,
     nested_dict_set,
@@ -18,6 +20,19 @@ from .helpers import (
 from .logger import logger
 from .db import DB
 from .geometry import ChapterGeometry
+if TYPE_CHECKING:
+    from .scene import Scene
+
+
+
+def get_target_video(scene: Scene) -> ChapterVideo:
+    k_ep = scene['dst']['k_ep']
+    k_ch = scene['dst']['k_ch']
+    if k_ch in ('g_debut', 'g_fin'):
+        return DB[k_ch]['video']
+    else:
+        return DB[k_ep]['video']['target'][k_ch]
+
 
 
 def get_video_chapter_frame_count(k_ep: str, k_ch: Chapter) -> int:

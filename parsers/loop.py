@@ -6,20 +6,15 @@ import re
 from hytils import darkgrey, lightcyan, red, yellow
 from .db import DB
 from .directories import DIRECTORIES
-from .effects import (
-    Effects,
-    Effect,
-)
-from ._keys import (
-    Chapter,
-    credit_chapter_keys,
-)
-from .scenes import get_scene_from_frame_no
 
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from utils.mco_types import Scene
-from scene.src_scene import SrcScene
+from .types.effect import Effect
+from .types.effects import Effects
+from .types.chapter import Chapter
+from .types.scene import Scene
+from .types.src_scene import SrcScene
+
+from .chapter import credit_chapter_keys
+from .scene import get_scene_from_frame_no
 
 
 

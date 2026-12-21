@@ -1,50 +1,56 @@
 from __future__ import annotations
-from .db import DB
-from .directories import DIRECTORIES
 from collections import OrderedDict
 from configparser import ConfigParser
+from dataclasses import dataclass
 from pathlib import Path
-import sys
 from pprint import pprint
+import sys
 from typing import Literal
 
-from hytils import lightcyan, lightgreen, lightgrey, orange, red, yellow
-from utils.mco_types import (
-    ChapterVideo,
-    Inputs,
-    InterlacedInput,
-    ProgressiveInput
-)
+from hytils import lightcyan, red, yellow
 
 from .logger import logger
 
 from .audio import parse_audio_section
-from .video_target import parse_video_target
-
+from .chapter import (
+    all_chapter_keys,
+    main_chapter_keys,
+    non_credit_chapter_keys,
+    parse_chapter_sections,
+)
+from .db import DB
+from .directories import DIRECTORIES
 from .filters import (
     parse_filters,
 )
-from .chapter import parse_chapter_sections
+from .helpers import nested_dict_set
 from .scenes import (
     consolidate_in_scenes,
     parse_scenes,
     parse_scenes,
     parse_target_scenelist,
 )
-from ._keys import (
-    all_chapter_keys,
-    main_chapter_keys,
-    non_credit_chapter_keys,
-    ep_key
+from .video_target import parse_video_target
+
+from .types.audio import AudioTrack
+from .types.inputs import (
+    Inputs,
+    InterlacedInput,
+    ProgressiveInput,
 )
-from .helpers import nested_dict_set
+from .types.video import ChapterVideo, VideoTrack
+from .types.episode import ep_key
 
 
-#===========================================================================
-#
-#   Initialize configuration for all episodes
-#
-#===========================================================================
+
+
+@dataclass
+class Episode:
+    audio: AudioTrack
+    video: VideoTrack
+
+
+
 def db_init_episodes(k_ed, ep_min: int = 1, ep_max: int = 39, force: bool = True):
     inputs: dict = DB['editions'][k_ed]['inputs']
 
@@ -80,11 +86,6 @@ def db_init_episodes(k_ed, ep_min: int = 1, ep_max: int = 39, force: bool = True
 
 
 
-#===========================================================================
-#
-#   Parse the common episode file for all editions
-#
-#===========================================================================
 def parse_episodes_target(ep_min: int = 1, ep_max: int = 39):
     # ep_maxCount is the maximum nb of episodes: used for debug
     language = DB['common']['settings']['language']
@@ -177,11 +178,8 @@ def parse_episodes_target(ep_min: int = 1, ep_max: int = 39):
                 else:
                     print(f"discard {k_ep}:{k_ch}, language differs: {language} != {db_audio_target['lang']}")
 
-#===========================================================================
-#
-#   Parse a single episode configuration file
-#
-#===========================================================================
+
+
 def parse_episode(k_ed: str, k_ep: str | int):
     verbose = False
     k_ep: str = ep_key(k_ep)

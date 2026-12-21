@@ -2,55 +2,181 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import re
 import configparser
-from pathlib import Path
 from pprint import pprint
 
-from hytils import lightgreen, red
-from scene.src_scene import SrcScene
-from utils.mco_types import ChapterVideo
+from hytils import green, lightcyan, lightgreen, lightgrey, red
 
-from ._keys import all_chapter_keys
-from .logger import logger
 from .db import DB
+from .chapter import all_chapter_keys
 from .directories import DIRECTORIES
 from .hash import calc_hash
-
-from processing.resize_to_4_3 import (
-    ConvertTo43Params,
-    TransformationValues,
-    calculate_transformation_values,
-)
 from .video_settings import VIDEO_SETTINGS
 
+from .types.geometry import (
+    ConvertTo43Params,
+    TransformationValues,
+    ChapterGeometry,
+    DetectInnerRectParams,
+)
+from .types.src_scene import SrcScene
+from .types.video import ChapterVideo
 
-@dataclass
-class ChapterGeometry:
-    width: int = 1440
+
+
+def dimensions_from_crop(
+    in_w: int,
+    in_h: int,
+    crop: tuple[int, int, int, int]
+) -> tuple[int, int, int, int, int, int]:
+    c_t, c_b, c_l, c_r = crop
+    c_w = in_w - (c_l + c_r)
+    c_h = in_h - (c_t + c_b)
+    return c_t, c_b, c_l, c_r, c_w, c_h
 
 
 
-@dataclass(slots=True)
-class DetectInnerRectParams:
-    threshold_min: int = 10
-    morph_kernel: int = 3
-    erode_kernel: int = 5
-    erode_iterations: int = 1
-    do_add_borders: bool = True
+def split_pad(total: int) -> tuple[int, int]:
+    # Le 1er côté reçoit le pixel en trop (comme int(total/2 + 0.5), total >= 0)
+    first = (total + 1) // 2
+    return first, total - first
 
-    # --- Seuil de repli (valeur d'origine : 15) ---
-    min_brightness: float = 15.0
 
-    # --- Expérimentations : contraste ---
-    do_auto_contrast: bool = False
-    auto_contrast_below: float = 40.0      # appliqué si la luminosité moyenne < ce seuil
-    auto_contrast_clip_percent: float = 1.0
-    auto_contrast_gain_only: bool = True   # True : beta = 0 (les 0 du padding restent à 0)
-    auto_contrast_max_gain: float = 8.0    # évite d'amplifier le bruit sur les images quasi noires
-    stats_on_valid_area: bool = False      # luminosité/contraste calculés hors pixels à 0
 
-    # --- Expérimentation : choix du contour ---
-    use_largest_contour: bool = False      # False : comportement d'origine (dernier contour)
+def calculate_transformation_values(
+    in_w: int,
+    in_h: int,
+    out_w: int,
+    params: ConvertTo43Params,
+    debug: bool = False
+):
+    # Returns the values which will be used when resizing/cropping/padding an image
+    out_h = params.final_height
+    scene_w = params.scene_width
 
+    # (1) Crop
+    c_t, c_b, c_l, c_r, c_w, c_h = dimensions_from_crop(in_w, in_h, params.crop)
+    if debug:
+        print(lightgrey(f"\t-> cropped size ({c_w}, {c_h}). Crop values: [{c_t}, {c_b}, {c_l}, {c_r}]"))
+
+    # (2) Resize image: calculate new dimensions
+    if scene_w < 0:
+        # Calculate target width because we ignore the scene width
+        # This is useful when "simulating" the process among all scenes from
+        # an episode to calculate the maximum width we can use
+        # to generate the episode
+        fit_to_width = False
+        keep_ratio = True
+    else:
+        fit_to_width = params.fit_to_width
+        keep_ratio = params.keep_ratio
+
+    crop_2: tuple[int, int, int, int] | None = None
+    err_borders: tuple[int, int, int, int] | None = None
+    resized_h_debug = None
+    resized_w_debug = None
+
+    # (2) Resize
+    if keep_ratio and fit_to_width:
+        # (2a) & (2c)
+
+        # Use the scene width to calculate new height, then crop to final height
+        if debug:
+            print(green(f"\tKeep ratio, fit to part width {scene_w}"))
+        resized_w, resized_h = scene_w, int(float(c_h * scene_w) / float(c_w))
+        if debug:
+            print(lightgrey(f"\t-> resized ({resized_w}, {resized_h})"))
+
+        if resized_h < out_h:
+            # Warning: add top/bottom borders to inform the user
+            # that the input image height is less than than the final height
+            # i.e. upscale rather than downscale
+            print(red("\t-> Error: height is < final_height, add green padding"))
+            err_border_top = int(((out_h - resized_h) / 2) + 0.5)
+            err_border_bottom = out_h - (resized_h + err_border_top)
+            err_borders = [err_border_top, err_border_bottom, 0, 0]
+            # Recalculate resized_height (debug)
+            resized_h_debug = resized_h + sum(err_borders)
+
+        elif resized_h > out_h:
+            # (3b)
+            print(lightgrey(f"\t-> 2nd crop: height ({resized_h} -> {out_h})"))
+            crop_2_top, crop_2_bottom = split_pad(resized_h - out_h)
+            crop_2 = (crop_2_top, crop_2_bottom, 0, 0)
+            # Recalculate resized_height (debug)
+            resized_h_debug = resized_h - sum(crop_2)
+
+    elif keep_ratio and not fit_to_width :
+        # Use the height to calculate new width, then crop to final width
+        if debug:
+            print(green(f"\tkeep ratio, fit to final height ({out_h})"))
+        resized_w, resized_h = int(((c_w * out_h) / float(c_h)) / 2) * 2, out_h
+        if debug:
+            print(lightgrey(f"\t-> resized ({resized_w}, {resized_h})"))
+
+        if resized_w < scene_w:
+            # Error: add borders because the resized image has its width
+            #   less than the scene width
+            if debug:
+                print(red("\t-> Error: width is < final_width, add white padding"))
+            err_border_left = int(((scene_w - resized_w) / 2) + 0.5)
+            err_border_right = scene_w - (resized_w + err_border_left)
+            err_borders = [0, 0, err_border_left, err_border_right]
+            # Recalculate width for debug
+            resized_w_debug = resized_w + sum(err_borders)
+
+        elif resized_w > scene_w:
+            # (3a)
+            if debug:
+                print(lightgrey(f"\t-> 2nd crop: width {resized_w} -> {scene_w}"))
+            crop_2_left = int(float(resized_w - scene_w) / 2 + 0.5)
+            crop_2_right = (resized_w - scene_w) - crop_2_left
+            crop_2 = [0, 0, crop_2_left, crop_2_right]
+            # Recalculate width for debug
+            resized_w_debug = resized_w - sum(crop_2)
+
+    elif not keep_ratio and fit_to_width:
+        # Adjust the image to the scene width and final height
+        if debug:
+            print(green(f"\tDo not keep ratio, fit to part width and final height ({scene_w}, {out_h})"))
+        resized_w, resized_h = scene_w, out_h
+        if debug:
+            print(lightgrey(f"\t-> resized to ({resized_w}, {resized_h})"))
+
+    elif not keep_ratio and not fit_to_width:
+        # Erroneous
+        raise ValueError(red("Error: no valid values for keep_ratio/fit_to_width"))
+
+    # (4) Add borders to the cropped & resized image
+    border_left, border_right = split_pad(out_w - scene_w)
+
+    # Verifications (debug)
+    resized_w_debug = resized_w if resized_w_debug is None else resized_w_debug
+    resized_h_debug = resized_h if resized_h_debug is None else resized_h_debug
+    # Verify resized dimensions (debug)
+    if resized_w_debug != scene_w or resized_h_debug != out_h:
+        raise ValueError(
+            f"Error: resizing: ({resized_w_debug}, {resized_h_debug}), expecting ({scene_w}, {out_h})"
+        )
+    # Verify final dimensions (debug)
+    if (resized_w_debug + border_left + border_right) != out_w or resized_h_debug != out_h:
+        raise ValueError(
+            f"Error: final: ({resized_w_debug}, {resized_h_debug}), expecting ({scene_w}, {out_h})"
+        )
+
+    transformations = TransformationValues(
+        crop=[c_t, c_b, c_l, c_r],
+        resize_to=[resized_w, resized_h],
+        crop_2=crop_2,
+        borders=[border_left, border_right],
+        out_size=[out_w, out_h],
+        err_borders=err_borders,
+    )
+    if debug:
+        print(lightcyan("transformations:"))
+        pprint(transformations)
+        print(lightcyan("-----------------------------"))
+
+    return transformations
 
 
 

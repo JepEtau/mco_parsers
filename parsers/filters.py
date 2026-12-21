@@ -6,7 +6,10 @@ from pprint import pprint
 
 from hytils import darkgrey, green, lightcyan, lightgrey, red
 from .helpers import nested_dict_set
-from ._types import Filter, TASK_NAMES, TaskName
+from .types.task import TASK_NAMES, TaskName
+from .types.filter import Filter
+
+
 
 # ID used to identify stage
 FILTERS_IDS = [
@@ -17,10 +20,12 @@ FILTERS_IDS = [
 ]
 
 
+
 def parser_strip(data: str) -> str:
     for c in ['\"', ' ', '\n', '\r']:
         data = data.replace(c, '')
     return data
+
 
 
 def clean_ffmpeg_filter(data: str) -> str:
@@ -124,6 +129,4 @@ def parse_filters(
         pprint(db_video[k_chapter]['filters'])
         # if len(db_video[k_chapter]['filters']['default']) > 0:
         #     sys.exit()
-
-
 

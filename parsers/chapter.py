@@ -2,9 +2,36 @@ from __future__ import annotations
 import re
 import sys
 
-from .effects import Effect, Effects
 from .helpers import get_frame_rate
-from ._keys import ep_key
+from .types.chapter import (
+    main_chapters,
+    credit_chapters,
+    all_chapters,
+    non_credit_chapters,
+    all_unordered_chapters,
+)
+from .types.effects import Effect, Effects
+from .types.episode import ep_key
+
+
+def main_chapter_keys() -> tuple[str]:
+    return main_chapters
+
+
+def credit_chapter_keys() -> tuple[str]:
+    return credit_chapters
+
+
+def all_chapter_keys() -> tuple[str]:
+    return all_chapters
+
+
+def non_credit_chapter_keys() -> tuple[str]:
+    return non_credit_chapters
+
+
+def all_unordered_chapter_keys() -> tuple[str]:
+    return all_unordered_chapters
 
 
 

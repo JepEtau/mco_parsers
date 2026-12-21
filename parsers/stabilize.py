@@ -1,18 +1,17 @@
 import configparser
 from enum import IntEnum
-from pathlib import Path
 from pprint import pprint
 import re
-import sys
 from typing import Literal
 from dataclasses import dataclass, field
 
 from hytils import blue, lightblue, lightcyan, lightgreen, red, yellow
 
-from ._helpers import get_chapter_video
-from ._keys import all_chapter_keys, credit_chapter_keys
-from utils.mco_types import Scene, ChapterVideo
+from .types.scene import Scene
+from .types.video import ChapterVideo
 
+from .chapter import all_chapter_keys, credit_chapter_keys
+from .video import get_chapter_video
 from .directories import DIRECTORIES
 
 

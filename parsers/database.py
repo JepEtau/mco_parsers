@@ -1,12 +1,13 @@
 from __future__ import annotations
 from collections import OrderedDict
-import logging
+from pathlib import Path
 from pprint import pprint
-import sys
-import time
-from typing import Any, Literal
+from typing import Any, Literal, TypedDict
 
-from hytils import lightcyan, lightgrey, purple
+from hytils import lightcyan, lightgrey
+
+from .db import DB
+
 
 from .audio import parse_audio_settings
 from .av_sync import (
@@ -19,9 +20,14 @@ from .credits import (
     parse_generiques,
     get_credits_dependencies,
 )
+from .chapter import (
+    credit_chapter_keys,
+    non_credit_chapter_keys,
+)
 from .directories import parse_directory_settings
 from .dsr import parse_dsr_file
 from .edition import parse_editions
+from .editions import Editions
 from .episode import (
     parse_episodes_target,
     get_episode_dependencies,
@@ -41,12 +47,49 @@ from .target_scenes import (
 )
 from .video_settings import parse_video_settings
 from .warp import parse_warp_file
+from .types.video import OutputSettings
 
-from ._keys import (
-    credit_chapter_keys,
-    non_credit_chapter_keys,
-)
-from .db import DB
+
+
+class Singleton(type):
+    _instances: dict[Any] = {}
+    def __call__(cls, *args, **kwargs):
+        if cls not in cls._instances:
+            cls._instances[cls] = super(Singleton, cls).__call__(*args, **kwargs)
+        return cls._instances[cls]
+
+
+
+class Db:
+    common: dict
+
+
+class Database(
+    metaclass=Singleton,
+
+):
+    def __init__(self) -> None:
+        self._final_size: tuple[int, int]
+        self.directories : dict[str, str | Path]
+        self.editions: Editions = Editions()
+        self.out_settings: OutputSettings = OutputSettings()
+
+    @property
+    def final_size(self) -> tuple[int, int]:
+        return self._final_size
+
+    @final_size.setter
+    def final_size(self, size: tuple[int, int]) -> None:
+        self._final_size = size
+
+
+
+class GenericSrc(TypedDict):
+    k_ed: str
+    k_ep: str
+
+
+
 
 
 

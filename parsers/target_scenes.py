@@ -1,21 +1,21 @@
 from __future__ import annotations
 import sys
 from pprint import pprint
-
-from hytils import darkgrey, green, lightcyan, lightgreen, lightgrey, red, yellow
-from .geometry import parse_geometry_file
-
-from .logger import logger
-from .helpers import get_frame_rate
 from denc import ms_to_frame
-from utils.mco_types import (
-    ChapterAudio, RefScene, Scene, ChapterVideo,
-)
-from scene.src_scene import (
-    SrcScenes
-)
+from hytils import darkgrey, green, lightcyan, lightgreen, lightgrey, red, yellow
+
 from .db import DB
-from ._keys import Chapter, ep_key, scene_no_str
+from .logger import logger
+from .geometry import parse_geometry_file
+from .helpers import get_frame_rate
+from .scene import scene_no_str
+
+from .types.audio import ChapterAudio
+from .types.chapter import Chapter
+from .types.episode import ep_key
+from .types.scene import RefScene, Scene
+from .types.src_scenes import SrcScenes
+from .types.video import ChapterVideo
 
 
 

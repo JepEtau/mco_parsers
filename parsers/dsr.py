@@ -2,23 +2,20 @@ from __future__ import annotations
 import configparser
 from dataclasses import dataclass, field
 from hashlib import md5
-from pathlib import Path
 from pprint import pprint
 from PySide6.QtWidgets import QGraphicsEllipseItem
 import re
-from typing import Literal, TYPE_CHECKING, Self
+from typing import Literal, Self
 
 from hytils import blue, lightcyan, lightgrey, yellow
 
 from .hash import calc_hash
-from .db import DB
 from .directories import DIRECTORIES
-from ._keys import all_chapter_keys
-from .scenes import get_scene_from_frame_no
+from .chapter import all_chapter_keys
+from .scene import get_scene_from_frame_no
 from .filters import parser_strip
 
-if TYPE_CHECKING:
-    from utils.mco_types import Scene
+from .types.scene import Scene
 
 
 MaskShape = Literal['circle', 'ellipse', 'line']

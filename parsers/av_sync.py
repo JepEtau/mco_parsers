@@ -5,17 +5,21 @@ from pprint import pprint
 import warnings
 
 from hytils import darkgrey, lightblue, lightcyan, lightgreen, lightgrey, red, yellow
-from parsers.video_target import get_video_chapter_frame_count
-from scene.src_scene import SrcScene
+
+from .video_target import get_video_chapter_frame_count
+from .db import DB
 from .helpers import get_frame_rate
 from .logger import logger
 from denc import (
     frame_to_ms,
     ms_to_frame,
 )
-from utils.mco_types import ChapterAudio, Scene, ChapterVideo
-from .db import DB
-from .effects import Effect, Effects
+from .types.audio import ChapterAudio
+from .types.video import ChapterVideo
+from .types.effect import Effect
+from .types.effects import Effects
+from .types.src_scene import SrcScene
+from .types.scene import Scene
 
 
 

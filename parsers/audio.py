@@ -1,36 +1,71 @@
 from __future__ import annotations
 from configparser import ConfigParser
-from dataclasses import dataclass
 from fractions import Fraction
 import logging
 import re
 import sys
 import tomllib
 
-from hytils import lightcyan, red
-from ._keys import (
-    ep_key,
-    main_chapter_keys
-)
+
+from denc import frame_to_ms
+from hytils import lightcyan, red, yellow
+
+from .logger import logger
+
+from .db import DB
+from ._proxy import Slot
+
+from .directories import DIRECTORIES
 from .helpers import(
     nested_dict_set,
     get_frame_rate,
 )
-from denc import frame_to_ms
-from utils.mco_types import AudioSrc, ChapterAudio
-from .directories import DIRECTORIES
-from ._proxy import Slot
-from .logger import logger
+from .chapter import main_chapter_keys
+
+from .types.scene import Scene
+from .types.audio import (
+    AudioSettings,
+    ChapterAudio,
+    AudioSrc,
+)
+from .types.episode import ep_key
+
 
 AUDIO_SETTINGS: AudioSettings = Slot("AUDIO_SETTINGS")
 
 
-@dataclass(slots=True)
-class AudioSettings:
-    format: str = "wav"
 
-    def __str__(self) -> str:
-        return f"        {'format':<16}: {self.format}"
+def get_target_audio(scene: Scene):
+    k_ep = scene['dst']['k_ep']
+    k_ch = scene['dst']['k_ch']
+    if k_ch in ('g_debut', 'g_fin'):
+        return DB[k_ch]['audio']
+    else:
+        return DB[k_ep]['audio'][k_ch]
+
+
+
+def get_chapter_audio(k_ep: str, k_ch: str) -> ChapterAudio | None:
+    """Returns the target audio object"""
+    ch_audio: ChapterAudio
+    if k_ch in ('g_debut', 'g_fin'):
+        ch_audio = DB[k_ch]['audio']
+
+    elif k_ep == 'ep00':
+        sys.exit(red("Missing episode no."))
+
+    else:
+        ch_audio = DB[k_ep]['audio'][k_ch]
+
+    # Do not generate clip for unused chapters
+    if 'count' not in ch_audio:
+        print(yellow(f"warning: no \'count\' in {k_ep}:{k_ch} -> no audio segment"))
+        return None
+
+    if ch_audio['count'] <= 0:
+        return None
+
+    return ch_audio
 
 
 
@@ -57,7 +92,6 @@ def parse_audio_settings() -> AudioSettings:
     AUDIO_SETTINGS._set(loaded)
     if logger.isEnabledFor(logging.DEBUG):
         logger.debug(lightcyan("Audio settings:\n") + str(AUDIO_SETTINGS))
-
 
 
 
