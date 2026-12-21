@@ -95,7 +95,7 @@ from .prec_asuivre_target import (
     parse_target_chapter
 )
 
-from .scene import Scene, scene_no_str
+from .scene import Scene, is_last_scene, scene_no_str
 from .scenes import (
     scene_key,
 )
@@ -110,7 +110,7 @@ from .video import get_chapter_video
 from .video_settings import (
     VideoSettings,
 )
-
+from .video_target import get_target_video
 from .warp import (
     Warp,
 )
@@ -140,7 +140,9 @@ __all__ = [
     "all_unordered_chapter_keys",
 
     "ChapterVideo",
-    "get_chapter_video"
+    "get_chapter_video",
+    "get_target_video",
+    "is_last_scene",
 
     "ChapterAudio",
     "get_chapter_audio",
