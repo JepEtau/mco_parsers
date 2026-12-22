@@ -3,7 +3,7 @@ import sys
 
 from hytils import purple, yellow, red
 
-parsers_logger: logging.Logger = logging.getLogger("mco_parser")
+parsers_logger: logging.Logger = logging.getLogger("mco_parsers")
 
 _LEVEL_COLORS = {
     logging.ERROR: red,
@@ -34,7 +34,7 @@ if not parsers_logger.handlers:
 
 
 parsers_logger.propagate = False
-# parsers_logger.setLevel(logging.DEBUG)
+parsers_logger.setLevel(logging.INFO)
 
 
 __all__ = [

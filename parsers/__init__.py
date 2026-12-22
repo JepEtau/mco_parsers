@@ -17,7 +17,6 @@ from .types.src_scenes import SrcScenes
 from .types.task import (
     TaskName,
     ProcessingTask,
-    task_to_dirname,
     TASK_NAMES,
 )
 from .types.video import (
@@ -33,7 +32,11 @@ from .database import (
     Database,
 )
 
-from .audio import AUDIO_SETTINGS, get_chapter_audio
+from .audio import (
+    AUDIO_SETTINGS,
+    get_chapter_audio,
+    get_output_audio_path,
+)
 from .directories import DIRECTORIES
 from .video_settings import VIDEO_SETTINGS
 
@@ -49,12 +52,13 @@ from .chapter import (
     non_credit_chapter_keys,
     all_unordered_chapter_keys,
 )
-from .dirs import (
+from .scene_directories import (
     get_scene_cache_dir,
 )
 
 from .filters import (
-    clean_ffmpeg_filter
+    clean_ffmpeg_filter,
+    do_watermark,
 )
 
 from .dsr import (
@@ -70,6 +74,14 @@ from .p_print import (
 
 from .episode import (
     parse_episode
+)
+
+from .media import (
+    extract_media_info_mco,
+    ffmpeg_metadata,
+    is_up_to_date,
+    is_final_up_to_date,
+    get_fallback_in_video_fp,
 )
 
 from .geometry import (
@@ -104,6 +116,7 @@ from .scene import (
     Scene,
     is_last_scene,
     is_first_scene,
+    scene_id_str,
     scene_no_str,
     calculate_scene_frame_count,
 )
@@ -140,9 +153,8 @@ __all__ = [
     "parse_episode",
 
     "Database",
+    "get_dependencies",
     "ep_key",
-    "scene_no_str",
-    "calculate_scene_frame_count",
 
     "Chapter",
     "main_chapter_keys",
@@ -159,23 +171,27 @@ __all__ = [
 
     "ChapterAudio",
     "get_chapter_audio",
+    "get_output_audio_path",
 
     "get_frame_rate",
-    "get_dependencies",
     "TaskName",
     "ProcessingTask",
-    "task_to_dirname",
+
     "Filter",
+    "do_watermark",
+
     "TASK_NAMES",
     "VideoSettings",
-    "pprint_scene_mapping",
     "ColorSettings",
 
     "scene_key",
     "Scene",
     "SrcScene",
     "SrcScenes",
+    "scene_id_str",
     "scene_no_str",
+    "scene_no_str",
+    "calculate_scene_frame_count",
 
     "FINAL_HEIGHT",
     "FINAL_WIDTH",
@@ -209,5 +225,13 @@ __all__ = [
     "get_ed_to_src_scene",
 
     "get_scene_cache_dir",
+
+    "extract_media_info_mco",
+    "ffmpeg_metadata",
+    "is_up_to_date",
+    "is_final_up_to_date",
+    "get_fallback_in_video_fp",
+
+    "pprint_scene_mapping",
 
 ]

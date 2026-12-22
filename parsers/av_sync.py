@@ -180,10 +180,8 @@ def consolidate_av_tracks(k_ep, k_ch: Chapter = '') -> None:
         last_scene: Scene = ch_video['scenes'][-1]
         add_loop_and_fadeout_effect(ch_video, ch_audio, k_ep, k_ch)
         if log.isEnabledFor(logging.DEBUG):
-            log.debug(f"    add loop and fadeout")
+            log.debug(f"    add frames: loop and fadeout")
             log.debug(pformat(last_scene))
-        warnings.warn("    add loop and fadeout")
-            # raise
 
     else:
         consolidate_last_scene_effect(ch_video)

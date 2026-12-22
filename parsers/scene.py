@@ -14,6 +14,16 @@ from .types.video import ChapterVideo
 
 
 
+def scene_id_str(scene: Scene) -> str:
+    scene_id: str = (
+        f"{scene['dst']['k_ch']}:{scene['no']:03}"
+        if scene['dst']['k_ch'] in ('g_debut', 'g_fin')
+        else f"{scene['dst']['k_ep']}:{scene['dst']['k_ch']}:{scene['no']:03}"
+    )
+    return scene_id
+
+
+
 def scene_no_str(scene: Scene) -> str:
     if (
         ('dst' in scene and scene['dst']['k_ch'] == 'episode')
@@ -29,8 +39,10 @@ def is_first_scene(scene: Scene) -> bool:
     return bool(scene is get_target_video(scene)['scenes'][0])
 
 
+
 def is_last_scene(scene: Scene) -> bool:
     return bool(scene is get_target_video(scene)['scenes'][-1])
+
 
 
 def calculate_scene_frame_count(scene: Scene) -> int:

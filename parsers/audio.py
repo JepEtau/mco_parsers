@@ -2,13 +2,16 @@ from __future__ import annotations
 from configparser import ConfigParser
 from fractions import Fraction
 import logging
+from pathlib import Path
 import re
 import sys
 import tomllib
 
+from hytils.p_print import lightgreen
+
 
 from denc import frame_to_ms
-from hytils import lightcyan, red, yellow
+from hytils import lightcyan, lightgrey, red, yellow
 
 from .logger import parsers_logger as log
 
@@ -286,4 +289,35 @@ def parse_audio_section(
             'end': db_audio[k_ch]['segments'][0]['start'] + d,
             'avsync': 0
         })
+
+
+
+def get_output_audio_path(
+    episode: str | int | None = None,
+    chapter: str | None = None,
+) -> tuple[str, Path]:
+    """ Returns episode or chapter key, output filepath
+    """
+    k_ep_or_ch: str = ''
+    if chapter in ('g_debut', 'g_fin') or episode is None:
+        k_ep_or_ch = chapter
+        log.debug(lightgreen(f"{__name__}: {k_ep_or_ch}"))
+    else:
+        k_ep_or_ch = ep_key(episode)
+        log.debug(lightgreen(f"{__name__}: {k_ep_or_ch}:{chapter}"))
+
+    db_audio = DB[k_ep_or_ch]['audio']
+
+    # Working dir, maybe customized
+    out_directory: Path = DIRECTORIES.cache.audio
+    out_directory.mkdir(parents=True, exist_ok=True)
+
+    # Output filename
+    suffix = f"_{db_audio['lang']}" if db_audio['lang'] != 'fr' else ''
+    out_filename = f"{k_ep_or_ch}_audio{suffix}.{AUDIO_SETTINGS.format}"
+    out_filepath = out_directory / out_filename
+
+    log.debug(f"  {k_ep_or_ch}, {out_filepath}")
+    return k_ep_or_ch, out_filepath
+
 

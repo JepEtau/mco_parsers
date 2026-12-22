@@ -5,6 +5,7 @@ from hytils import red, yellow
 
 from .db import DB
 from .types.video import ChapterVideo
+from .types.chapter import Chapter
 
 
 def get_chapter_video(k_ep: str, k_ch: Chapter) -> ChapterVideo | None:

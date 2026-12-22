@@ -14,7 +14,6 @@ from .types.task import TASK_NAMES
 
 
 
-
 def _parse_size(value: str | None) -> tuple[int, int] | None:
     if not value:
         return None

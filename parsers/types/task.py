@@ -61,16 +61,6 @@ TASK_NAMES: list[TaskName] = get_args(TaskName)
 
 
 
-task_to_dirname: dict[TaskName, str] = {
-    'initial': '00_initial',
-    'lr': '01_lr',
-    'upscale': '02_upscaled',
-    'hr': '03_hr',
-    'final': '05_final',
-}
-
-
-
 filter_name_to_dirname: dict[str, TaskName] = {
     'initial': 'initial',
     'lr': 'lr',

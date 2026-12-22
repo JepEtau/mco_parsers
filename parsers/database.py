@@ -99,16 +99,11 @@ def parse_database(
     edition: str = '',
     ignore_av_sync: bool = False,
     avsync_stats: bool = False,
-    debug: bool = False,
 ) -> dict[str, tuple[int]]:
     """Parse the database for a specified episode
         - ignore avsync when called by a tool or for stats before aligning AV channels
         - avsync_stats: to consolidate AV sync only -> ignore geometry, ....
     """
-
-    if debug:
-        log.setLevel("DEBUG")
-
     k_ep = f"ep{episode:02}" if isinstance(episode, int) else episode
     log.debug(lightcyan(f"parse database, target: ") + f"{k_ep if k_ep != "ep00" else ''}")
 

@@ -194,3 +194,9 @@ def get_filters(scene: Scene) -> list[Filter]:
         pprint(filters)
         raise NotImplementedError(f"it was filters for scene: {':'.join((k_ed, k_ep, k_ch))}")
     return filters
+
+
+
+def do_watermark(scene: Scene) -> bool:
+    return bool('watermark' in scene['filters'][scene['task'].name].sequence)
+

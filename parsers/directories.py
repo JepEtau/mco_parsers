@@ -15,9 +15,11 @@ _IS_LINUX = sys.platform == "linux"
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
+
 def _absolute(root: Path, value: str) -> Path:
     path = Path(value)
     return path if path.is_absolute() else root / path
+
 
 
 def _pick(root: Path, configured: str, default: str) -> Path:
@@ -26,6 +28,8 @@ def _pick(root: Path, configured: str, default: str) -> Path:
     if _IS_LINUX or not path.exists():
         path = _absolute(root, default)
     return path
+
+
 
 
 def _format(obj: object, indent: int, width: int = 22) -> list[str]:
@@ -44,6 +48,8 @@ def _format(obj: object, indent: int, width: int = 22) -> list[str]:
     return lines
 
 
+
+
 def _resolve_cache_dir(root: Path, configured: str, default: str) -> Path:
     target = _absolute(root, configured)
     if _IS_LINUX:
@@ -57,7 +63,6 @@ def _resolve_cache_dir(root: Path, configured: str, default: str) -> Path:
 
     target.mkdir(parents=True, exist_ok=True)
     return target
-
 
 
 
@@ -125,3 +130,4 @@ def parse_directory_settings() -> None:
     DIRECTORIES._set(loaded)
     if log.isEnabledFor(logging.DEBUG):
         log.debug(lightcyan("Directories:\n") + str(DIRECTORIES))
+
