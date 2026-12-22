@@ -14,7 +14,7 @@ from .directories import DIRECTORIES
 from .chapter import all_chapter_keys
 from .scene import get_scene_from_frame_no
 from .filters import parser_strip
-
+from .logger import parsers_logger as log
 from .types.scene import Scene
 
 
@@ -211,17 +211,15 @@ class SceneDsr:
 
 
 
-def parse_dsr_file(k_ep_or_g: str, verbose: bool = False):
-    if verbose:
-        print(lightgrey(f"parse_dsr_file: {k_ep_or_g}"))
+def parse_dsr_file(k_ep_or_g: str):
+    log.debug(lightgrey(f"Parse DSR file: {k_ep_or_g}"))
 
     # Open configuration file
     filepath = DIRECTORIES.config / k_ep_or_g / f"{k_ep_or_g}_dsr.ini"
     if not filepath.exists():
         return
 
-    if verbose:
-        print(f"  {'|'.join(list(MaskShape.__args__))}")
+    log.debug(f"  {'|'.join(list(MaskShape.__args__))}")
     # shape:x:y:w:h:theta
     regex: re.Pattern = re.compile(
         rf"({'|'.join(list(MaskShape.__args__))})\s*=\s*(\d*\.?\d*),(\d*\.?\d*):(\d*\.?\d*),(\d*\.?\d*):(-?\d*\.?\d*)"
@@ -237,8 +235,7 @@ def parse_dsr_file(k_ep_or_g: str, verbose: bool = False):
         k_ed, k_ep, k_chapter = k_section.split('.')
         if k_chapter not in all_chapter_keys():
             continue
-        if verbose:
-            print(f"parse_dsr_file: chapter: {k_chapter}")
+        log.debug(f"Parse DSR file: chapter: {k_chapter}")
 
 
         for frame_no_str in config.options(k_section):
@@ -249,9 +246,6 @@ def parse_dsr_file(k_ep_or_g: str, verbose: bool = False):
 
                 # frame_no is the first frame of the cene,
                 # Get scene from frame no.
-                if verbose:
-                    print(f"\tsearch {frame_no} in {k_ed}:{k_ep}:{k_chapter}")
-
                 scene: Scene = get_scene_from_frame_no(
                     frame_no, k_ed=k_ed, k_ep=k_ep, k_ch=k_chapter
                 )
@@ -290,9 +284,6 @@ def parse_dsr_file(k_ep_or_g: str, verbose: bool = False):
                 frame_no = int(frame_no_str)
 
                 # Get scene from frame no.
-                if verbose:
-                    print(f"\tsearch {frame_no} in {k_ed}:{k_ep}:{k_chapter}")
-
                 scene: Scene = get_scene_from_frame_no(
                     frame_no, k_ed=k_ed, k_ep=k_ep, k_ch=k_chapter
                 )
@@ -308,8 +299,7 @@ def parse_dsr_file(k_ep_or_g: str, verbose: bool = False):
                 )
 
                 for patch_str in patches:
-                    if verbose:
-                        print(f"{frame_no} -> {patch_str}")
+                    # log.debug(f"{frame_no} -> {patch_str}")
                     if not parser_strip(patch_str):
                         continue
 
@@ -321,13 +311,5 @@ def parse_dsr_file(k_ep_or_g: str, verbose: bool = False):
                             size=(float(region.group(4)), float(region.group(5))),
                             theta=float(region.group(6)),
                         )
-                    elif verbose:
-                        print(yellow("failed:"), patch_str)
-
-
-        # if verbose:
-        #     if scene is not None:
-        #         scene['dsr'].set_frame_size((720, 576))
-        #         pprint(scene['dsr'].get())
-        #         pprint(scene)
-        #     sys.exit()
+                    else:
+                        log.debug(yellow("failed:"), patch_str)

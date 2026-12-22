@@ -1,6 +1,7 @@
 from configparser import ConfigParser
+import logging
 from pathlib import Path
-from pprint import pprint
+from pprint import pformat, pprint
 import re
 
 from hytils import darkgrey, lightcyan, red, yellow
@@ -15,23 +16,24 @@ from .types.src_scene import SrcScene
 
 from .chapter import credit_chapter_keys
 from .scene import get_scene_from_frame_no
+from .logger import parsers_logger as log
 
 
 
-def parse_loop_file(k_ep: str, k_ch: Chapter = "", verbose: bool = False) -> None:
+def parse_loop_file(k_ep: str, k_ch: Chapter = "") -> None:
     """ a loop is defined by frame no.
         number of loop excluding the frame ref no.
     """
+    log.debug(f"{k_ep}:{k_ch}: parse_loop_file")
+    debug: bool = log.isEnabledFor(logging.DEBUG)
+    debug = False
 
-
-    if verbose:
-        print(darkgrey(f"[I] {k_ep}:{k_ch}: parse_loop_file"))
 
     # Open configuration file
     k_ep_or_g: str = k_ch if k_ch in credit_chapter_keys() else k_ep
     filepath: Path = DIRECTORIES.config / k_ep_or_g / f"{k_ep_or_g}_loop.ini"
     if not filepath.exists():
-        if verbose:
+        if debug:
             print(f"[I] Loop configuration not found: {filepath}")
         return
 
@@ -52,21 +54,21 @@ def parse_loop_file(k_ep: str, k_ch: Chapter = "", verbose: bool = False) -> Non
                 scene_no = int(option.split("_")[0])
                 src_scene: Scene = DB[k_ep]['video'][k_ed][k_ch]['scenes'][scene_no]
                 f_no = src_scene['start']
-                if verbose:
-                    print(yellow(f"[W] {filepath.name}: missing frame no."))
-                    print(f"  {scene_no} -> {scene_no}_{f_no}")
+                if debug:
+                    log.debug(yellow(f"[W] {filepath.name}: missing frame no."))
+                    log.debug(f"  {scene_no} -> {scene_no}_{f_no}")
 
             # Get scene_no from frame_no
             src_scene: Scene = get_scene_from_frame_no(
                 f_no, k_ed=k_ed, k_ep=k_ep, k_ch=k_ch
             )
             if src_scene is None:
-                # print(yellow(f"[W] parse_loop_file: scene not found for frame no. {f_no} in {k_ed}:{k_ep}:{k_ch}"))
+                log.error(f"parse_loop_file: scene not found for frame no. {f_no} in {k_ed}:{k_ep}:{k_ch}")
                 continue
 
             # verify that scene no. didn't change
             if src_scene['start'] != f_no:
-                print(yellow(f"[W] {k_ed}:{k_ep}:{k_ch}:{src_scene['no']}, wrong start f_no: {f_no}, must be {src_scene['start']}"))
+                log.debug(yellow(f"[W] {k_ed}:{k_ep}:{k_ch}:{src_scene['no']}, wrong start f_no: {f_no}, must be {src_scene['start']}"))
 
             # Get loops
             loop_array: str = (
@@ -111,7 +113,7 @@ def parse_loop_file(k_ep: str, k_ch: Chapter = "", verbose: bool = False) -> Non
                     else (src_scene['start'] + (src_scene['count'] // 2))
                 )
 
-                if verbose:
+                if debug:
                     print(darkgrey(
                         f"[I] {k_ed}:{k_ep}:{k_ch}:{src_scene['no']:03} "
                         + f"{result.groups()} -> {start}, {loop}, {f_ref}"
@@ -131,9 +133,8 @@ def parse_loop_file(k_ep: str, k_ch: Chapter = "", verbose: bool = False) -> Non
                     )
                 )
 
-                if verbose:
-                    print(darkgrey("[I] Added effect:"))
-                    pprint(src_scene)
+                log.debug("Added loop effect:")
+                log.debug(pformat(src_scene))
 
 
 
@@ -162,9 +163,9 @@ def get_loop_nframes(src_scene: SrcScene, f_no: int) -> int:
                     (e.start + e.loop)
                     - (src_scene.start + src_scene.count)
                 )
-                print(lightcyan("-------------------------------"))
-                pprint(e)
-                pprint(src_scene)
+                log.error("-------------------------------")
+                log.error(e)
+                log.error(pformat(src_scene))
                 raise ValueError(red("validate loop (start+loop) is > end of source"))
 
     return loop

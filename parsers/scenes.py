@@ -26,7 +26,7 @@ from .types.video import ChapterVideo
 
 def scene_key(scene: Scene) -> str:
     if 'dst' in scene:
-        k_ch: str = scene['dst']['k_ch']
+        k_ch: Chapter = scene['dst']['k_ch']
         if k_ch in ("g_debut', 'g_fin"):
             return f"{k_ch}:{scene['no']:03}"
         return f"{scene['dst']['k_ep']}:{k_ch}:{scene['no']:03}"
@@ -205,7 +205,7 @@ def parse_target_scenelist(
     config: ConfigParser,
     k_section: str,
     k_ep: str,
-    k_ch: str,
+    k_ch: Chapter,
     language: str = 'fr'
 ) -> None:
     # This is valable for all EXCEPT doc which uses the declared src scene

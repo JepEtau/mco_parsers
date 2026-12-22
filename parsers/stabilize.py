@@ -9,6 +9,7 @@ from hytils import blue, lightblue, lightcyan, lightgreen, red, yellow
 
 from .types.scene import Scene
 from .types.video import ChapterVideo
+from .types.chapter import Chapter
 
 from .chapter import all_chapter_keys, credit_chapter_keys
 from .video import get_chapter_video
@@ -216,7 +217,7 @@ def parse_tracker(tracker_str:str):
 
 
 
-def parse_stabilize_file(k_ep: str, k_ch: str = '') -> None:
+def parse_stabilize_file(k_ep: str, k_ch: Chapter = '') -> None:
     """The stabilize config file contains the parameters for each dst scene.
     """
     verbose = False

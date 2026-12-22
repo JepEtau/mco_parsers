@@ -7,7 +7,7 @@ from .db import DB
 from .types.video import ChapterVideo
 
 
-def get_chapter_video(k_ep: str, k_ch: str) -> ChapterVideo | None:
+def get_chapter_video(k_ep: str, k_ch: Chapter) -> ChapterVideo | None:
     """Returns the target video object"""
     ch_video: ChapterVideo
     if k_ch in ('g_debut', 'g_fin'):

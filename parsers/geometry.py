@@ -1,5 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
+import logging
 import re
 import configparser
 from pprint import pprint
@@ -19,8 +20,10 @@ from .types.geometry import (
     DetectInnerRectParams,
 )
 from .types.src_scene import SrcScene
+from .types.chapter import Chapter
 from .types.video import ChapterVideo
 
+from .logger import parsers_logger as log
 
 
 def dimensions_from_crop(
@@ -297,14 +300,13 @@ class SceneGeometry:
 # et plus rapide encore lorsque la partie est spécifiée; lors de l'écriture automatique
 # par l'éditeur, le no. de trame correspond à la 1ere trame du plan
 
-def parse_geometry_file(k_ep_or_g: str, k_ch: str = '') -> None:
+def parse_geometry_file(k_ep_or_g: str, k_ch: Chapter = '') -> None:
     """ Parse configuration file which list the crop coordinates for each scene.
     TODO: it uses the first frame of a scene to identify the scene rather the index, so that
     a modification of scenes will not break anything
     """
-    verbose = False
-    if verbose:
-        print(lightgreen(f"parse_geometry_file: {k_ep_or_g}"))
+    log.debug(f"{k_ep_or_g}: Parse geometry file")
+    debug: bool = log.isEnabledFor(logging.DEBUG)
 
     # Open configuration file
     if k_ch in ('g_asuivre', 'g_doc'):
@@ -326,8 +328,7 @@ def parse_geometry_file(k_ep_or_g: str, k_ch: str = '') -> None:
     for section in config.sections():
         if section not in all_chapter_keys():
             continue
-        if verbose:
-            print(f"parse_geometry_file: chapter: {section}")
+        log.debug(f"[{section}] Parse geometry file")
 
         # Get db target video
         ch_video: ChapterVideo
@@ -340,8 +341,7 @@ def parse_geometry_file(k_ep_or_g: str, k_ch: str = '') -> None:
 
         # for each option
         for k_str in config.options(section):
-            if verbose:
-                print(f"\t\tk_str=[{k_str}]")
+            # log.debug(f"\t\tk_str=[{k_str}]")
 
             if k_str == 'width' and section in all_chapter_keys():
                 ch_video['geometry'] = ChapterGeometry(
@@ -361,31 +361,10 @@ def parse_geometry_file(k_ep_or_g: str, k_ch: str = '') -> None:
                 except:
                     # 2025-08-29
                     #   disable this to avoid too many messages when using dsr/replace tool
-
-                    # print(red(f"exception: parse_geometry_file: {k_ep_or_g}:{section}:{scene_no}"))
-                    # print(red(f"    src scene: {k_ep_src}:{k_ed_src}:{k_ch_src}:{scene_no_src}"))
+                    # log.error(f"exception: parse_geometry_file: {k_ep_or_g}:{section}:{scene_no}")
+                    # log.error(f"    src scene: {k_ep_src}:{k_ed_src}:{k_ch_src}:{scene_no_src}")
                     pass
-                # try:
-                #     scene: Scene = ch_video['scenes'][scene_no]
-                # except Exception as e:
-                #     print(red(f"exception: parse_geometry_file: {k_ep_or_g}:{section}:{scene_no}"))
-                #     pass
-                # src_scene: Scene = scene['src'].primary_scene().in_scene
-                # if (
-                #     src_scene['k_ed'] != k_ed_src
-                #     or src_scene['k_ep'] != k_ep_src
-                #     or src_scene['k_ch'] != k_ch_src
-                #     or src_scene['no'] != scene_no_src
-                # ):
-                #     if verbose:
-                #         print(yellow(f"not the primary scene: [{k_str}]"))
-                #         print(f"{src_scene['k_ed']} vs {k_ed_src}")
-                #         print(f"{src_scene['k_ep']} vs {k_ep_src}")
-                #         print(f"{src_scene['k_ch']} vs {k_ch_src}")
-                #         print(f"{src_scene['no']} vs {scene_no_src}")
-                #         pprint(scene)
-                #         raise
-                #     continue
+
 
                 properties = config.get(section, k_str)
                 try:
@@ -402,8 +381,7 @@ def parse_geometry_file(k_ep_or_g: str, k_ch: str = '') -> None:
         if 'geometry' not in ch_video:
             ch_video['geometry'] = ChapterGeometry()
 
-    if verbose and k_ep_or_g == 'g_doc':
-        pprint(ch_video)
+    if k_ep_or_g == 'g_doc':
         raise
 
 

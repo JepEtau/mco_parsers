@@ -1,6 +1,7 @@
 from configparser import ConfigParser
+import logging
 from pathlib import Path
-from pprint import pprint
+from pprint import pformat, pprint
 
 from hytils import blue, darkgrey, lightcyan, lightgreen, red, yellow
 
@@ -8,7 +9,7 @@ from .scene import get_scene_from_frame_no
 from .helpers import nested_dict_set
 from .db import DB
 from .directories import DIRECTORIES
-from .logger import logger
+from .logger import parsers_logger as log
 
 from .types.chapter import Chapter
 from .types.episode import ep_no
@@ -16,19 +17,22 @@ from .types.scene import Scene
 
 
 
-def replace_scene_bounds_(k_ep: str, k_ed: str, verbose: bool = False) -> None:
+def replace_scene_bounds_(k_ep: str, k_ed: str) -> None:
     # !!! This is for 'j' edition only
+    log.debug(f"[{k_ed}:{k_ep}] Replace scene bounds")
 
-    if verbose:
-        print(yellow("replace_scene_bounds_"), k_ep)
+    debug: bool = log.isEnabledFor(logging.DEBUG)
+    debug = False
+
     k_chapter: Chapter = 'episode'
     if 'scenes' not in DB[k_ep]['video'][k_ed][k_chapter]:
-        print(red(f"no scenes for {k_ed}:{k_ep}:{k_chapter}"))
+        log.error(f"no scenes for {k_ed}:{k_ep}:{k_chapter}")
         return
+
     try:
         scenes: list[Scene] = DB[k_ep]['video'][k_ed][k_chapter]['scenes']
     except:
-        print(f"no scenes for {k_ed}:{k_ep}:{k_chapter}")
+        log.debug(f"no scenes for {k_ed}:{k_ep}:{k_chapter}")
         raise
 
     for scene in scenes:
@@ -37,9 +41,9 @@ def replace_scene_bounds_(k_ep: str, k_ed: str, verbose: bool = False) -> None:
         frame_no = scene['start']
         new_frame_no = frame_no + 1
         if frame_no in sr:
-            logger.warning(yellow(f"{k_ep}:{scene['no']} (start) already in replace list {frame_no} <- {sr[frame_no]}"))
+            log.warning(yellow(f"{k_ep}:{scene['no']} (start) already in replace list {frame_no} <- {sr[frame_no]}"))
             if sr[frame_no] != new_frame_no:
-                print(red(f"  different: {sr[frame_no]} != {new_frame_no}"))
+                log.error(f"  different: {sr[frame_no]} != {new_frame_no}")
 
         # Do not replace if already in src or used as the src
         if frame_no not in sr.keys() and frame_no not in sr.values():
@@ -50,20 +54,20 @@ def replace_scene_bounds_(k_ep: str, k_ed: str, verbose: bool = False) -> None:
             pass
 
         else:
-            print(red("unknow error"))
-            print(f"    frame_no: {frame_no} is in sr? {frame_no in sr.keys()}")
-            print(f"    new_frame_no: {new_frame_no} is in sr? {new_frame_no in sr.keys()}")
+            log.error("unknow error")
+            log.debug(f"        frame_no: {frame_no} is in sr? {frame_no in sr.keys()}")
+            log.debug(f"        new_frame_no: {new_frame_no} is in sr? {new_frame_no in sr.keys()}")
             # print(f"{scene['no']:03d} (first): won't replace {frame_no} because better than following")
-            pprint(sr)
+            log.debug(pformat(sr))
             # raise
 
         # last frame to be replaced by the previous one
         frame_no = scene['start'] + scene['count'] - 1
         new_frame_no = frame_no - 1
         if frame_no in sr:
-            print(yellow(f"{k_ep}:{scene['no']} (end) already in replace list {frame_no} <- {sr[frame_no]}"))
+            log.warning(f"{k_ep}:{scene['no']} (end) already in replace list {frame_no} <- {sr[frame_no]}")
             if sr[frame_no] != new_frame_no:
-                print(red(f"  different: {sr[frame_no]} != {new_frame_no}"))
+                log.error(f"  different: {sr[frame_no]} != {new_frame_no}")
         # Do not replace if used as the src
         if frame_no not in sr.keys() and frame_no not in sr.values():
             sr[frame_no] = new_frame_no
@@ -74,7 +78,7 @@ def replace_scene_bounds_(k_ep: str, k_ed: str, verbose: bool = False) -> None:
 
         else:
             # Should never happen
-            print("unknow error")
+            log.error("unknow error")
             # print(f"{scene['no']:03d} (last): won't replace {frame_no} because better than previous")
             pprint(sr)
             raise
@@ -95,9 +99,11 @@ def replace_scene_bounds_(k_ep: str, k_ed: str, verbose: bool = False) -> None:
                     break
             if t > len(replace_list):
                 raise(red(f" circular reference"))
-        if verbose:
+        if debug:
             print(lightcyan(f"scene:"), scene['no'])
             print(scene['replace'])
+
+
 
 
 def parse_replace_file(k_ep_or_g:str) -> None:
@@ -105,9 +111,10 @@ def parse_replace_file(k_ep_or_g:str) -> None:
     It will returns the replaced frame for each frame. This is mainly edited in video
     editor
     """
-    verbose = False
+    debug: bool = log.isEnabledFor(logging.DEBUG)
+    debug = False
 
-    if verbose:
+    if debug:
         print(lightgreen(f"parse_replace_file: {k_ep_or_g}"))
 
 
@@ -119,14 +126,14 @@ def parse_replace_file(k_ep_or_g:str) -> None:
             not k_ep_or_g.startswith("g_")
             and ep_no(k_ep_or_g) < 40
         ):
-            replace_scene_bounds_(k_ep=k_ep_or_g, k_ed='j', verbose=verbose)
+            replace_scene_bounds_(k_ep=k_ep_or_g, k_ed='j')
         return
 
     # Parse the file
     config = ConfigParser()
     config.read(filepath)
     for k_section in config.sections():
-        if verbose:
+        if debug:
             print(blue(f"\tk_section:{k_section}"))
         if '.' not in k_section:
             raise ValueError("parse_replace_file: error, no edition,ep,chapter specified")
@@ -137,7 +144,7 @@ def parse_replace_file(k_ep_or_g:str) -> None:
             new_frame_no = int(config.get(k_section, frame_no_str).strip())
 
             # Get scene from frame no.
-            if verbose and False:
+            if debug:
                 print(f"\tsearch {frame_no} in {k_ed}:{k_ep}:{k_chapter} -> scene no.", end="")
 
             scene: Scene = get_scene_from_frame_no(
@@ -179,7 +186,7 @@ def parse_replace_file(k_ep_or_g:str) -> None:
             and ep_no(k_ep) < 40
         ):
             print(yellow(f"replace bound:"), k_ep_or_g)
-            replace_scene_bounds_(k_ep=k_ep_or_g, k_ed=k_ed, verbose=verbose)
+            replace_scene_bounds_(k_ep=k_ep_or_g, k_ed=k_ed)
 
 
 

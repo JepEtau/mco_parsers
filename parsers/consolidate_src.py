@@ -1,7 +1,8 @@
 from __future__ import annotations
 from copy import deepcopy
+import logging
 from pathlib import Path
-from pprint import pprint
+from pprint import pprint, pformat
 from typing import OrderedDict
 from hytils import (
     lightcyan,
@@ -28,7 +29,7 @@ from .deint import (
 from .filters import get_filters
 from .scene import scene_no_str
 from .video_settings import VideoSettings, VIDEO_SETTINGS
-
+from .logger import parsers_logger as log
 
 
 def consolidate_src_scene(
@@ -38,12 +39,11 @@ def consolidate_src_scene(
     compare: bool = False,
     target_scene_no: int = -1,
 ) -> None:
-    verbose: bool = False
-    if verbose:
-        print(lightgreen("Consolidate scene:"))
-        print(lightcyan("================================== Scene ======================================="))
-        pprint(scene)
-        print(lightcyan("-------------------------------------------------------------------------------"))
+    if log.isEnabledFor(logging.DEBUG):
+        log.debug(lightgreen("Consolidate scene:"))
+        log.debug(lightcyan("================================== Scene ======================================="))
+        log.debug(pformat(scene))
+        log.debug(lightcyan("-------------------------------------------------------------------------------"))
 
     scene['task'] = ProcessingTask(name=task_name)
 
@@ -148,9 +148,8 @@ def consolidate_src_scene(
     ext: str = vcodec_to_extension[vsettings.codec]
     scene['task'].video_file = cache_path / f"{basename}{suffix}{ext}"
 
-    if verbose:
-        print(lightgreen("Consolidate scene:"))
-        print(lightcyan("=============================== Src Scene ====================================="))
-        pprint(scene)
-        print(lightcyan("-------------------------------------------------------------------------------"))
-        raise
+    if log.isEnabledFor(logging.DEBUG):
+        log.debug(lightgreen("Consolidate scene:"))
+        log.debug(lightcyan("=============================== Src Scene ====================================="))
+        log.debug(pformat(scene))
+        log.debug(lightcyan("-------------------------------------------------------------------------------"))

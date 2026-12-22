@@ -17,7 +17,7 @@ from .helpers import (
     get_frame_rate,
     nested_dict_set,
 )
-from .logger import logger
+from .logger import parsers_logger as log
 from .db import DB
 from .geometry import ChapterGeometry
 if TYPE_CHECKING:
@@ -63,7 +63,7 @@ def get_video_chapter_frame_count(k_ep: str, k_ch: Chapter) -> int:
 
 
 
-def create_ch_target_video(k_ep: str, k_ch: str) -> None:
+def create_ch_target_video(k_ep: str, k_ch: Chapter) -> None:
 
     # ChapterVideo
     ch_video: ChapterVideo = ChapterVideo(
@@ -102,13 +102,13 @@ def parse_video_target(
     db_video = DB[k_ep]['video']['target']
     fps: float = get_frame_rate()
 
-    logger.debug(lightcyan(f"parse_video_target: {k_ep}"))
+    log.debug(lightcyan(f"parse_video_target: {k_ep}"))
     k_ed_src: str = ''
 
     for k_option in config.options(k_section):
         value_str = config.get(k_section, k_option)
         value_str = value_str.replace(' ','')
-        logger.debug(lightgrey(f"   {k_option} => [{value_str}]"))
+        log.debug(lightgrey(f"   {k_option} => [{value_str}]"))
 
         if k_option == 'source':
             k_ed_src = value_str
@@ -127,7 +127,7 @@ def parse_video_target(
 
         # Walk through values
         properties = value_str.split(',')
-        # logger.debug(f"\t{k_ep}:{k_chapter}, properties: ", properties)
+        # log.debug(f"\t{k_ep}:{k_chapter}, properties: ", properties)
         for property in properties:
 
             if search_start_end := re.search(re.compile(r"(\d+):(-?\d+)"), property):
@@ -176,16 +176,16 @@ def parse_video_target_g(
     ch_video: ChapterVideo,
     config: ConfigParser,
     k_section: str,
-    k_ch: str,
+    k_ch: Chapter,
 ) -> None:
     fps: float = get_frame_rate()
     k_ep: str = "ep99"
 
-    logger.debug(lightcyan(f"parse_video_target_g: {k_ch}"))
+    log.debug(lightcyan(f"parse_video_target_g: {k_ch}"))
     for k_option in config.options(k_section):
         value_str = config.get(k_section, k_option)
         value_str = value_str.replace(' ','')
-        logger.debug(f"  {k_option}={value_str}")
+        log.debug(f"  {k_option}={value_str}")
 
         if k_option == 'source':
             tmp = re.search(re.compile(r"([a-z_0-9]+):(ep[0-9]{2})"), value_str)

@@ -7,7 +7,7 @@ from typing import Self
 from hytils import lightcyan
 from ._proxy import Slot
 from .db import database_path
-from .logger import logger
+from .logger import parsers_logger as log
 
 DIRECTORIES: Directories = Slot("DIRECTORIES")
 
@@ -123,5 +123,5 @@ class Directories:
 def parse_directory_settings() -> None:
     loaded = Directories.load(database_path)
     DIRECTORIES._set(loaded)
-    if logger.isEnabledFor(logging.DEBUG):
-        logger.debug(lightcyan("Directories:\n") + str(DIRECTORIES))
+    if log.isEnabledFor(logging.DEBUG):
+        log.debug(lightcyan("Directories:\n") + str(DIRECTORIES))

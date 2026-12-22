@@ -3,41 +3,41 @@ import sys
 
 from hytils import purple, yellow, red
 
-logger: logging.Logger = logging.getLogger("mco_parser")
+parsers_logger: logging.Logger = logging.getLogger("mco_parser")
 
-_levels_to_color: dict = {
+_LEVEL_COLORS = {
     logging.ERROR: red,
     logging.WARNING: yellow,
     logging.DEBUG: purple,
 }
 
 
-class ColorFormatter(logging.Formatter):
+class ColorIndentFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
-        original_levelname = record.levelname
+        levelname = record.levelname
+        indent = " " * len(f"[{levelname}] ")
 
-        color_fct = _levels_to_color.get(record.levelno)
-        if color_fct:
-            record.levelname = color_fct(record.levelname)
+        color = _LEVEL_COLORS.get(record.levelno)
+        if color:
+            record.levelname = color(levelname)
 
         try:
-            return super().format(record)
+            return super().format(record).replace("\n", "\n" + indent)
         finally:
-            record.levelname = original_levelname
+            record.levelname = levelname
 
 
-
-if not logger.handlers:
-    handler = logging.StreamHandler(sys.stdout)
-    handler.setFormatter(ColorFormatter("[%(levelname)s] %(message)s"))
-    logger.addHandler(handler)
-
+if not parsers_logger.handlers:
+    _handler = logging.StreamHandler(sys.stdout)
+    _handler.setFormatter(ColorIndentFormatter("[%(levelname)s] %(message)s"))
+    parsers_logger.addHandler(_handler)
 
 
-logger.propagate = False
-# logger.setLevel(logging.DEBUG)
+parsers_logger.propagate = False
+# parsers_logger.setLevel(logging.DEBUG)
 
 
 __all__ = [
-    "logger"
+    "parsers_logger"
 ]
+

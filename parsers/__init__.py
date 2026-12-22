@@ -1,4 +1,4 @@
-from .logger import logger
+from .logger import parsers_logger
 
 from .types.audio import ChapterAudio
 from .types.chapter import Chapter
@@ -135,7 +135,7 @@ __all__ = [
     "AUDIO_SETTINGS",
 
     "clean_ffmpeg_filter",
-    "logger",
+    "parsers_logger",
     "parse_database",
     "parse_episode",
 

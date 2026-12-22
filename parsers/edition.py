@@ -7,13 +7,13 @@ import re
 from hytils import lightcyan, lightgrey, red
 from .types.episode import ep_key
 
-from .logger import logger
+from .logger import parsers_logger as log
 from .db import DB, database_path
 from .directories import DIRECTORIES
 
 
 
-def parser_edition_common(db_common: dict, filename: Path, verbose=False):
+def parser_edition_common(db_common: dict, filename: Path):
     db_common = DB['common']
 
     if not filename.exists():
@@ -36,7 +36,7 @@ def parser_edition_common(db_common: dict, filename: Path, verbose=False):
 def parse_editions():
     db_common = DB['common']
 
-    logger.debug(lightcyan(f"parse edition folders:"))
+    log.debug(lightcyan(f"parse edition folders:"))
 
     inputs_dir: Path = DIRECTORIES.inputs
     if 'editions' not in DB:
@@ -53,11 +53,11 @@ def parse_editions():
     for folder in inputs_dir.iterdir():
         # list of folders in mkv files
         f_edition: Path = inputs_dir / folder
-        logger.debug(lightgrey(f"\t{folder}"))
+        log.debug(lightgrey(f"\t{folder}"))
 
         if f_edition.is_dir():
             # Edition found
-            # logger.debug(f"    found folder(edition)={folder}")
+            # log.debug(f"    found folder(edition)={folder}")
             edition_name: str = folder.name
             db_editions[edition_name] = {
                 'inputs': {
@@ -72,7 +72,7 @@ def parse_editions():
             for filepath in f_edition.iterdir():
                 filename = filepath.name
                 if filepath.is_file():
-                    # logger.debug(f"    search ep no. from {filename}")
+                    # log.debug(f"    search ep no. from {filename}")
                     if (tmp := re.search(
                         re.compile(r"^([a-z_a-z0-9]+)_ep([0-9]{2})(?:-([0-9]{2}))?"),
                         str(filename))
@@ -106,7 +106,7 @@ def parse_editions():
                                     for i in range(ep_no+1, int(tmp.group(3))+1):
                                         inputs['audio'][ep_key(i)] = filepath
                         else:
-                            logger.error(red(f"Error: prefix differs from edition {tmp.group(1)} vs {folder}"))
+                            log.error(red(f"Error: prefix differs from edition {tmp.group(1)} vs {folder}"))
 
             # Add to the list of available editions
             available_editions.append(edition_name)
@@ -114,7 +114,7 @@ def parse_editions():
     # Get directory path
     if not database_path.is_dir():
         sys.exit(red(f"Error: parse_editions: {database_path} is not a valid directory"))
-    logger.debug(lightcyan("Discard editions: ") + f", ".join(db_common['editions']['discard']))
+    log.debug(lightcyan("Discard editions: ") + f", ".join(db_common['editions']['discard']))
 
     # Remove editions that should not be parsed
     for k_ed in db_common['editions']['discard']:
@@ -136,4 +136,4 @@ def parse_editions():
 
         db_editions['available'].append(k_ed)
 
-    logger.debug(lightcyan("Available editions: ") + f", ".join(db_editions['available']))
+    log.debug(lightcyan("Available editions: ") + f", ".join(db_editions['available']))

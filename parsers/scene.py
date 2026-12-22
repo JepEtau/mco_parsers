@@ -5,6 +5,7 @@ from hytils import darkgrey, yellow
 from .db import DB
 from .video_target import get_target_video
 
+from .types.chapter import Chapter
 from .types.effects import Effects
 from .types.effect import Effect
 from .types.scene import Scene
@@ -99,7 +100,7 @@ def get_scene_from_frame_no(
     frame_no: int,
     k_ed: str,
     k_ep: str,
-    k_ch: str
+    k_ch: Chapter
 ) -> Scene | None:
     if 'scenes'not in DB[k_ep]['video'][k_ed][k_ch]:
         return None

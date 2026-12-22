@@ -2,12 +2,12 @@ from __future__ import annotations
 import logging
 import tomllib
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any
 
 from denc import FrameRate, PixFmt, VideoCodec
 from hytils import lightcyan
 
-from .logger import logger
+from .logger import parsers_logger as log
 from .directories import DIRECTORIES
 from ._proxy import Slot
 from .types.task import TASK_NAMES
@@ -102,7 +102,7 @@ def parse_video_settings() -> None:
             if task in data
         )
     )
-    if logger.isEnabledFor(logging.DEBUG):
-        logger.debug(lightcyan("Video settings:\n") + str(VIDEO_SETTINGS))
+    if log.isEnabledFor(logging.DEBUG):
+        log.debug(lightcyan("Video settings:\n") + str(VIDEO_SETTINGS))
 
 

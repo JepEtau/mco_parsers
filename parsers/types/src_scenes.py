@@ -17,7 +17,7 @@ class SrcScenes:
         self,
         k_ed: str,
         k_ep: str,
-        k_ch: str,
+        k_ch: Chapter,
         no: int,
         start: int,
         count: int,

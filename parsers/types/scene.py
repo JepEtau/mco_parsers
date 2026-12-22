@@ -17,7 +17,7 @@ class Scene(TypedDict):
 
     k_ed: str
     k_ep: str
-    k_ch: str
+    k_ch: Chapter
 
     # Scene no. start frame no. and frame count of this scene
     no: int

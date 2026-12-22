@@ -10,7 +10,7 @@ import tomllib
 from denc import frame_to_ms
 from hytils import lightcyan, red, yellow
 
-from .logger import logger
+from .logger import parsers_logger as log
 
 from .db import DB
 from ._proxy import Slot
@@ -45,7 +45,7 @@ def get_target_audio(scene: Scene):
 
 
 
-def get_chapter_audio(k_ep: str, k_ch: str) -> ChapterAudio | None:
+def get_chapter_audio(k_ep: str, k_ch: Chapter) -> ChapterAudio | None:
     """Returns the target audio object"""
     ch_audio: ChapterAudio
     if k_ch in ('g_debut', 'g_fin'):
@@ -90,8 +90,8 @@ def parse_audio_settings() -> AudioSettings:
 
     loaded = AudioSettings(format=settings.get("format", "wav"))
     AUDIO_SETTINGS._set(loaded)
-    if logger.isEnabledFor(logging.DEBUG):
-        logger.debug(lightcyan("Audio settings:\n") + str(AUDIO_SETTINGS))
+    if log.isEnabledFor(logging.DEBUG):
+        log.debug(lightcyan("Audio settings:\n") + str(AUDIO_SETTINGS))
 
 
 

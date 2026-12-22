@@ -1,9 +1,10 @@
 from __future__ import annotations
 from configparser import ConfigParser
 from copy import deepcopy
+import logging
 import sys
 import re
-from pprint import pprint
+from pprint import pformat, pprint
 import warnings
 
 from hytils import darkgrey, green, lightcyan, lightgrey, orange, red
@@ -16,7 +17,7 @@ from .types.scene import Scene
 from .db import DB
 from .helpers import nested_dict_set
 from .scenes import scene_key
-
+from .logger import parsers_logger as log
 
 
 # ID used to identify stage
@@ -47,20 +48,19 @@ def parse_filters(
     db_video,
     config: ConfigParser,
     k_section: str,
-    verbose: bool = False
 ):
     """Only parse filters, no verifications.
     This is done when consolidating the scene
     """
-    if verbose:
-        print(lightcyan(f"Parse_filters:"))
-        print(green(f"  section: {k_section}"))
-        if k_section.startswith('filters'):
-            for k_option in config.options(k_section):
-                print(
-                    green(f"\t{k_option} = "),
-                    lightgrey(config.get(k_section, k_option))
-                )
+    # if log.isEnabledFor(logging.DEBUG):
+    #     print(lightcyan(f"Parse_filters:"))
+    #     print(green(f"  section: {k_section}"))
+    #     if k_section.startswith('filters'):
+    #         for k_option in config.options(k_section):
+    #             print(
+    #                 green(f"\t{k_option} = "),
+    #                 lightgrey(config.get(k_section, k_option))
+    #             )
 
     # Find chapter and subchapter
     # k_section is filters_chapter[_subchapter]
@@ -71,15 +71,13 @@ def parse_filters(
         sys.exit()
 
     for k_option in config.options(k_section):
-        if verbose:
-            print(darkgrey(f"  parse filter [{k_section}]{k_option}"))
+        log.debug(f"[{k_section}] Filter name: {k_option}")
 
         # Convert filter str to a list of dict
         filters_str: str = config.get(k_section, k_option)
 
         if filters_str in config.options(k_section):
-            if verbose:
-                print(darkgrey(f"    alias to {filters_str}"))
+            log.debug(darkgrey(f"    alias to {filters_str}"))
             filters_str: str = config.get(k_section, filters_str)
 
         filters: list[str] = (
@@ -127,14 +125,9 @@ def parse_filters(
             o=scene_filters
         )
 
-        if verbose and k_option == '999':
-            # used to debug complex processing chains
-            pprint(scene_filters)
-            sys.exit()
-
-    if verbose:
-        print(green(f"\tfinally: section {k_section}"))
-        pprint(db_video[k_chapter]['filters'])
+    if log.isEnabledFor(logging.DEBUG):
+        log.debug(green(f"Finally: section {k_section}"))
+        log.debug(pformat(db_video[k_chapter]['filters']))
         # if len(db_video[k_chapter]['filters']['default']) > 0:
         #     sys.exit()
 

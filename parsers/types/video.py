@@ -70,7 +70,7 @@ class ChapterVideo(TypedDict):
 
     # # Episode, chapter: used to avoid too many arguments
     # k_ep: str
-    # k_ch: str
+    # k_ch: Chapter
 
     overwritten_scenes: dict[int, Scene]
 

@@ -35,7 +35,7 @@ from .episode import (
     parse_episode,
 )
 from .geometry import parse_geometry_file
-from .logger import logger
+from .logger import parsers_logger as log
 from .loop import parse_loop_file
 from .p_print import pprint_episode, pprint_g_debut_fin
 from .replace import parse_replace_file
@@ -107,10 +107,10 @@ def parse_database(
     """
 
     if debug:
-        logger.setLevel("DEBUG")
+        log.setLevel("DEBUG")
 
     k_ep = f"ep{episode:02}" if isinstance(episode, int) else episode
-    logger.debug(lightcyan(f"parse database, target: ") + f"{k_ep if k_ep != "ep00" else ''}")
+    log.debug(lightcyan(f"parse database, target: ") + f"{k_ep if k_ep != "ep00" else ''}")
 
     # Parse and merge dictionaries -> common configuration
     parse_directory_settings()
@@ -124,7 +124,7 @@ def parse_database(
         db_init_episodes(k_ed=k)
 
     for k in DB['editions']['available']:
-        parse_generiques(k_ed=k, verbose=False)
+        parse_generiques(k_ed=k)
 
     # Parse targets
     parse_episodes_target()
@@ -142,7 +142,7 @@ def parse_database(
     if k_ep != 'ep00':
         # Parse episode at first (required to generate dependencies)
         for k in DB['editions']['available']:
-            logger.debug(lightgrey(f"parse {k}:{k_ep}"))
+            log.debug(lightgrey(f"parse {k}:{k_ep}"))
             parse_episode(k_ed=k, k_ep=k_ep)
 
         # Get dependencies for this episode
@@ -182,7 +182,7 @@ def parse_database(
             if k_ep_tmp == k_ep:
                 # Do not parse this episode another time
                 continue
-            logger.debug(lightcyan(f"Parse dependency: {k_ed_tmp}:{k_ep_tmp}"))
+            log.debug(lightcyan(f"Parse dependency: {k_ed_tmp}:{k_ep_tmp}"))
             parse_episode(k_ed=k_ed_tmp, k_ep=k_ep_tmp)
 
     # Parse other config files for each dependency
@@ -191,7 +191,7 @@ def parse_database(
         for k_ep_tmp in dependencies[k_ed_tmp]:
             if k_ep_tmp not in already_parsed:
                 parse_replace_file(k_ep_or_g=k_ep_tmp)
-                parse_loop_file(k_ep=k_ep_tmp, verbose=False)
+                parse_loop_file(k_ep=k_ep_tmp)
                 parse_dsr_file(k_ep_or_g=k_ep_tmp)
                 parse_warp_file(k_ep_or_g=k_ep_tmp)
 
@@ -266,9 +266,9 @@ def parse_database(
 
     stats: dict[str, Any] | None = None
     if k_ep != 'ep00':
-        consolidate_av_tracks(k_ep=k_ep, verbose=debug)
-
-        stats = pprint_episode(k_ep=k_ep)
+        consolidate_av_tracks(k_ep=k_ep)
+        stats = pprint_episode(k_ep=k_ep
+                               )
     else:
         stats = pprint_g_debut_fin()
 

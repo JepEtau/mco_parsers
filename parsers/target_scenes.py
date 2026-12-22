@@ -5,7 +5,7 @@ from denc import ms_to_frame
 from hytils import darkgrey, green, lightcyan, lightgreen, lightgrey, red, yellow
 
 from .db import DB
-from .logger import logger
+from .logger import parsers_logger as log
 from .geometry import parse_geometry_file
 from .helpers import get_frame_rate
 from .scene import scene_no_str
@@ -29,7 +29,7 @@ def get_scene_no_from_frame_no(k_ed_ep_ch_no: list, frame_no: int) -> int:
 
 
 
-def consolidate_target_scenes(k_ep: int | str, k_ch: Chapter, verbose: bool = False) -> None:
+def consolidate_target_scenes(k_ep: int | str, k_ch: Chapter) -> None:
     """This procedure is used to consolidate chapter of an 'episode': it uses the 'replace'
     field to generate a new list of scenes in the 'common' structure of the 'episode'. This list
     will be used for processing instead of the list defined in the edition.
@@ -59,8 +59,7 @@ def consolidate_target_scenes(k_ep: int | str, k_ch: Chapter, verbose: bool = Fa
     ch_video: ChapterVideo = DB[k_ep]['video']['target'][k_ch]
 
     if k_ch in ('prec', 'asuivre'):
-        if verbose:
-            print(darkgrey(f"[I] consolidate_target_scenes: {k_ch}"))
+        log.debug(f"[{k_ep}:{k_ch} Consolidate_target_scenes: ")
         # pprint(db['ep01']['video']['target'][k_chapter])
 
     # Get the default source
@@ -147,7 +146,7 @@ def consolidate_target_scenes(k_ep: int | str, k_ch: Chapter, verbose: bool = Fa
     # Consolidate each scene
     # TODO use audio source as ref
     k_ed_ref: str = 'f' if DB[k_ep]['audio']['lang'] == 'en' else 'k'
-    logger.debug(f"reference for {k_ep}:{k_ch}: {k_ed_ref}:{k_ep}:{k_ch}")
+    log.debug(f"reference for {k_ep}:{k_ch}: {k_ed_ref}:{k_ep}:{k_ch}")
     ref_scenes: list[Scene] = DB[k_ep]['video'][k_ed_ref][k_ch]['scenes']
     add_ref: bool = True
     if len(ref_scenes) != len(ch_video['scenes']):
@@ -223,14 +222,14 @@ def consolidate_target_scenes(k_ep: int | str, k_ch: Chapter, verbose: bool = Fa
 
 
 
-def consolidate_target_scenes_g(k_ep: int | str, k_ch: str, verbose: bool = False) -> None:
+def consolidate_target_scenes_g(k_ep: int | str, k_ch: Chapter) -> None:
     """Generate the list of scenes which will be used for this credit
     (opening, prec, asuivre, end)
     The total duration (in frames) is updated
     """
     k_ep: str = ep_key(k_ep)
     fps = get_frame_rate()
-    logger.debug(lightcyan(f"consolidate_target_scenes_g: {f"{k_ep}:{k_ch}" if k_ep else k_ch}"))
+    log.debug(lightcyan(f"consolidate_target_scenes_g: {f"{k_ep}:{k_ch}" if k_ep else k_ch}"))
 
     # Get the default source
     default_src = DB[k_ch]['video']['default_src']
@@ -268,8 +267,7 @@ def consolidate_target_scenes_g(k_ep: int | str, k_ch: str, verbose: bool = Fals
             # default_src: VideoSrc
         )
         ch_video = DB[k_ep]['video']['target'][k_ch]
-        if verbose:
-            print(lightgrey(f"consolidate_target_scenes_g: {k_ep}:{k_ch}"), ch_video)
+        log.debug(lightgrey(f"consolidate_target_scenes_g: {k_ep}:{k_ch}"), ch_video)
 
     elif k_ch == 'g_doc':
         # Create the g_doc structure:
@@ -326,7 +324,7 @@ def consolidate_target_scenes_g(k_ep: int | str, k_ch: str, verbose: bool = Fals
 
     ch_video['scenes'] = sorted(ch_video['scenes'], key=lambda s: s['no'])
 
-    logger.debug(f"reference for {k_ch}: {k_ed_ref}:{k_ep_ref}:{k_ch}")
+    log.debug(f"reference for {k_ch}: {k_ed_ref}:{k_ep_ref}:{k_ch}")
     ref_scenes: list[Scene] = (
         DB[k_ep_ref]['video'][k_ed_ref][k_ch]['scenes']
     )

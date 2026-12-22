@@ -20,14 +20,12 @@ from .audio import parse_audio_g
 from .scenes import parse_target_scenelist
 from .video_target import parse_video_target_g
 from .chapter import credit_chapter_keys
-
+from .logger import parsers_logger as log
 
 
 def parse_credit_target():
     from . import directories as directories_mod
     directories = directories_mod.DIRECTORIES
-
-    verbose = False
 
     language = DB['common']['settings']['language']
 
@@ -36,8 +34,7 @@ def parse_credit_target():
         # Open configuration file
         filepath: Path = directories.config / k_chapter_g / f"{k_chapter_g}.ini"
         if not filepath.exists():
-            if verbose:
-                print(f"Warning:{__name__}s.parse_generiques_target: missing file: {filepath}, continue")
+            log.warning(f"Parse credit target: missing file: {filepath}, continue")
             continue
 
         # Initialize structure for this generique
@@ -153,7 +150,7 @@ def parse_credit_target():
 #   Parse generiques configuration file
 #
 #===========================================================================
-def parse_generiques(k_ed: str, verbose=False):
+def parse_generiques(k_ed: str,):
     from . import directories as directories_mod
     directories = directories_mod.DIRECTORIES
     if directories is None:
@@ -164,8 +161,7 @@ def parse_generiques(k_ed: str, verbose=False):
         # Open db file
         filepath = directories.config / k_chapter_g / f"{k_chapter_g}_{k_ed}.ini"
         if not filepath.exists():
-            if verbose:
-                print(f"Warning: {__name__}.parse_generiques: missing file: {filepath}, continue")
+            # log.warning(f"Parse_generiques: missing file: {filepath}, continue")
             continue
 
         # Get config from edition
@@ -206,8 +202,7 @@ def parse_generiques(k_ed: str, verbose=False):
             # Audio
             #----------------------------------------------------
             elif k_section == 'audio':
-                if verbose:
-                    print("---------------- %s, %s:audio ----------------" % (k_ed, k_chapter_g))
+                log.debug(f"---------------- {k_ed}, {k_chapter_g}:audio ----------------")
 
                 for k_option in config.options(k_section):
                     value_str = config.get(k_section, k_option)

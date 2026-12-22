@@ -8,7 +8,7 @@ from pprint import pformat
 from hytils import lightcyan
 
 from .db import DB, database_path
-from .logger import logger
+from .logger import parsers_logger as log
 
 COMMON_SETTINGS: dict | None = None
 
@@ -52,5 +52,5 @@ def parse_common_settings(language: str = '') -> None:
     if language:
         settings['language'] = language
 
-    if logger.isEnabledFor(logging.DEBUG):
-        logger.debug(lightcyan("Common settings:\n    ") + pformat(db_common))
+    if log.isEnabledFor(logging.DEBUG):
+        log.debug(lightcyan("Common settings:\n    ") + pformat(db_common))

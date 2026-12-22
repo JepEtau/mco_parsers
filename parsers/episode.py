@@ -9,7 +9,7 @@ from typing import Literal
 
 from hytils import lightcyan, red, yellow
 
-from .logger import logger
+from .logger import parsers_logger as log
 
 from .audio import parse_audio_section
 from .chapter import (
@@ -181,7 +181,6 @@ def parse_episodes_target(ep_min: int = 1, ep_max: int = 39):
 
 
 def parse_episode(k_ed: str, k_ep: str | int):
-    verbose = False
     k_ep: str = ep_key(k_ep)
 
     # Open configuration file
@@ -189,7 +188,7 @@ def parse_episode(k_ed: str, k_ep: str | int):
 
     # If the input video file has not been found, do not parse the config file
     if k_ed not in DB[k_ep]['video']:
-        logger.debug(yellow(f"    warning: {k_ed}:{k_ep}: ignore missing file: {config_fp}"))
+        log.debug(yellow(f"    warning: {k_ed}:{k_ep}: ignore missing file: {config_fp}"))
         return
 
     # Video db for this edition
@@ -220,7 +219,7 @@ def parse_episode(k_ed: str, k_ep: str | int):
     config.read(config_fp)
     for k_section in config.sections():
         k_section: str
-        logger.debug(f"    section: {k_section}")
+        log.debug(f"    section: {k_section}")
 
         # De-interlace
         #----------------------------------------------------
@@ -228,7 +227,7 @@ def parse_episode(k_ed: str, k_ep: str | int):
             for k_option in config.options(k_section):
                 value_str = config.get(k_section, k_option)
                 value_str = value_str.replace(' ','')
-                logger.debug(f"        {k_option}: {value_str}")
+                log.debug(f"        {k_option}: {value_str}")
 
                 for k_ch in all_chapter_keys():
                     if k_option == 'range':
@@ -241,8 +240,7 @@ def parse_episode(k_ed: str, k_ep: str | int):
         # Filters
         #----------------------------------------------------
         elif k_section.startswith("filters"):
-            if verbose:
-                print(lightcyan(f"Parse config file:"), config_fp)
+            log.debug(lightcyan(f"Parse config file:") + str(config_fp))
             parse_filters(db_video, config, k_section)
 
         # chapters: frame start and (end+1)
@@ -291,13 +289,9 @@ def parse_episode(k_ed: str, k_ep: str | int):
         progressive_end = progressive.start + progressive.count
         if chapter_video['start'] < progressive.start:
             progressive.enable = False
+
         elif (progressive.count != -1 and progressive_end < chapter_end):
             progressive.enable = False
-
-    if verbose:
-        if k_ed == 'f' and k_ep == 'ep01':
-            pprint(db_video)
-            sys.exit()
 
 
 
